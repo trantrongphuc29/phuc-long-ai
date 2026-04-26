@@ -1,0 +1,16 @@
+opencv-python
+matplotlib
+# pandas <2.2 + NumPy 2 → lỗi "numpy.dtype size changed"; opencv 4.13+ cần NumPy 2
+numpy>=2.0.0,<3.0.0
+Pillow
+torch
+torchvision
+tqdm
+pyyaml
+requests
+pandas>=2.2.3
+seaborn
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+python-multipart>=0.0.6
+mysql-connector-python
