@@ -10,7 +10,7 @@ import base64
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -43,11 +43,28 @@ def index() -> str:
     return p.read_text(encoding="utf-8")
 
 
+def _clean_q(v: str | None) -> str | None:
+    if v is None:
+        return None
+    s = str(v).strip()
+    return s or None
+
+
 @app.get("/api/history")
-def get_history(limit: int = 30) -> JSONResponse:
+def get_history(
+    limit: int = 30,
+    date_from: str | None = Query(None, description="yyyy-MM-dd"),
+    date_to: str | None = Query(None, description="yyyy-MM-dd"),
+) -> JSONResponse:
     try:
-        items = mysql_store.get_recent_history(limit=limit)
+        items = mysql_store.get_recent_history(
+            limit=limit,
+            date_from=_clean_q(date_from),
+            date_to=_clean_q(date_to),
+        )
         return JSONResponse({"ok": True, "items": items})
+    except ValueError as e:
+        return JSONResponse({"ok": False, "items": [], "error": str(e)}, status_code=400)
     except Exception as e:
         return JSONResponse({"ok": False, "items": [], "error": str(e)}, status_code=500)
 

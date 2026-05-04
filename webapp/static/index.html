@@ -6,106 +6,43 @@
   <title>Nhận diện biển số xe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* 3 tông chủ: nền #0f172a · bề mặt #1e293b · accent #3b82f6 — chữ là sắc độ của trắng trên nền tối */
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --accent: #3b82f6;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --success: #22c55e;
-      --danger: #f87171;
-      --font: "Inter", system-ui, sans-serif;
-      font-family: var(--font);
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--text);
-      background: var(--bg);
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-dash: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --muted-label: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --chip-bg: #f8fafc;
+      --plate-bg: #f1f5f9;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-lift: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --radius-card: 16px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --green: #22c55e;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Courier New", monospace;
     }
+
     * { box-sizing: border-box; }
+    html { font-size: 14px; }
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 2.5rem 1.5rem 3rem;
-    }
-    .column {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.35rem;
+      font-family: var(--font-sans);
+      line-height: 1.6;
       color: var(--text);
-    }
-    .lede {
-      margin: 0 0 2rem;
-      font-size: 0.95rem;
-      color: var(--muted);
-      max-width: 36rem;
+      background: var(--bg-page);
     }
 
-    .panel {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 1.75rem 1.75rem 2rem;
-      margin-bottom: 1.5rem;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .panel h2 {
-      margin: 0 0 1.25rem;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-
-    .control-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .control-row > * { flex: 1 1 220px; }
-
-    .big-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
-      min-height: 48px;
-      padding: 0.65rem 1rem;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.45);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-    }
-    .big-btn:hover:not(:disabled) {
-      border-color: rgba(59, 130, 246, 0.55);
-      background: rgba(59, 130, 246, 0.12);
-    }
-    .big-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .big-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .big-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-      background: rgba(59, 130, 246, 0.15);
-    }
-    .big-btn svg { flex-shrink: 0; opacity: 0.92; }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -118,301 +55,883 @@
       border: 0;
     }
 
-    .cam-extra {
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      display: none;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+    /* —— Header —— */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .site-header__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    .cam-extra.visible { display: flex; }
-    .btn-secondary {
-      min-height: 44px;
-      padding: 0 1.1rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand__mark {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: transparent;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background: rgba(148, 163, 184, 0.1);
-    }
-    .btn-primary {
-      min-height: 44px;
-      padding: 0 1.25rem;
-      border-radius: 10px;
-      border: none;
       background: var(--accent);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-card);
+    }
+    .brand__title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .status-pill__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+    }
+    .status-pill.is-busy .status-pill__dot {
+      background: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* —— Shell —— */
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* —— Preview (left) —— */
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+    }
+    .preview-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 280px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-dash);
+      background: #fafbfc;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preview-stage-wrap.has-media {
+      border-style: solid;
+      border-color: var(--border);
+      background: #f1f5f9;
+    }
+    .preview-stage-wrap[data-mode="image"]:not(.has-media):not(.is-loading) {
       cursor: pointer;
     }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .preview-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px dashed rgba(148, 163, 184, 0.35);
-      overflow: hidden;
+    .preview-stage-wrap.is-dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.04);
     }
-    .preview-wrap.has-media {
+    .preview-stage-wrap.is-loading {
       border-style: solid;
-      border-color: rgba(148, 163, 184, 0.22);
-      background: #0f172a;
+      border-color: var(--border);
     }
-    .preview-inner {
+
+    .preview-drop {
       position: absolute;
       inset: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-    }
-    .empty-state {
+      padding: 32px 24px;
       text-align: center;
-      max-width: 20rem;
-      color: var(--muted);
-      font-size: 0.92rem;
+      z-index: 2;
+      pointer-events: none;
     }
-    .empty-state strong {
-      display: block;
-      color: var(--text);
-      font-size: 1rem;
-      margin-bottom: 0.35rem;
-      font-weight: 600;
-    }
-    .preview-wrap.has-media .empty-state,
-    .preview-wrap.has-media .skeleton,
-    .preview-wrap.loading .empty-state { display: none; }
+    .preview-stage-wrap.has-media .preview-drop,
+    .preview-stage-wrap.is-loading .preview-drop { display: none; }
 
-    .skeleton {
+    .upload-illus {
+      width: 72px;
+      height: 56px;
+      margin-bottom: 16px;
+      color: var(--border-dash);
+    }
+    .upload-illus svg {
       width: 100%;
-      max-width: 280px;
+      height: 100%;
+    }
+    .preview-drop p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--muted);
+      max-width: 260px;
+    }
+
+    .preview-media {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #previewImg,
+    #liveVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #0f172a;
+    }
+    #liveVideo { object-fit: cover; }
+    #previewImg[hidden],
+    #liveVideo[hidden] { display: none !important; }
+
+    .skeleton-stack {
+      position: absolute;
+      inset: 0;
       display: none;
       flex-direction: column;
-      gap: 0.65rem;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 3;
+      background: rgba(248, 250, 252, 0.92);
     }
-    .preview-wrap.loading .skeleton { display: flex; }
+    .preview-stage-wrap.is-loading .skeleton-stack { display: flex; }
     .sk-line {
-      height: 10px;
+      height: 8px;
+      width: 200px;
       border-radius: 6px;
-      background: linear-gradient(90deg, rgba(148,163,184,.15) 0%, rgba(148,163,184,.28) 50%, rgba(148,163,184,.15) 100%);
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 45%, #e2e8f0 90%);
       background-size: 200% 100%;
-      animation: sk 1.2s ease-in-out infinite;
+      animation: sk 1.1s ease-in-out infinite;
     }
-    .sk-line:nth-child(2) { width: 75%; }
-    .sk-line:nth-child(3) { width: 50%; }
+    .sk-line:nth-child(2) { width: 140px; opacity: 0.85; }
+    .sk-line:nth-child(3) { width: 100px; opacity: 0.7; }
     @keyframes sk {
       0% { background-position: 100% 0; }
       100% { background-position: -100% 0; }
     }
 
-    #previewImg, #liveVideo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #0f172a;
-    }
-    #liveVideo { object-fit: cover; }
-    #previewImg[hidden], #liveVideo[hidden] { display: none !important; }
-
-    .loading-bar {
+    .preview-loading-bar {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
       height: 3px;
-      background: rgba(59, 130, 246, 0.25);
+      background: rgba(99, 102, 241, 0.15);
+      z-index: 4;
       display: none;
+      overflow: hidden;
     }
-    .loading-bar::after {
+    .preview-stage-wrap.is-loading .preview-loading-bar { display: block; }
+    .preview-loading-bar::after {
       content: "";
       display: block;
       height: 100%;
-      width: 40%;
+      width: 35%;
       background: var(--accent);
       animation: loadbar 1s ease-in-out infinite;
     }
-    .preview-wrap.loading .loading-bar { display: block; }
     @keyframes loadbar {
       0% { transform: translateX(-100%); }
-      100% { transform: translateX(350%); }
+      100% { transform: translateX(380%); }
     }
 
-    .results-head {
-      margin: 1.75rem 0 0.85rem;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
       color: var(--muted);
     }
-    .badges {
+    .preview-meta span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* —— Right column —— */
+    .right-col {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 16px;
     }
-    .empty-badges {
-      border: 1px dashed rgba(148, 163, 184, 0.28);
-      border-radius: 12px;
-      padding: 1.25rem 1.5rem;
-      color: var(--muted);
-      font-size: 0.92rem;
-      text-align: center;
+
+    /* Segmented control */
+    .seg {
+      display: flex;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      gap: 4px;
     }
-    .plate-badge {
+    .seg button {
+      flex: 1;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      padding: 0.85rem 1.1rem;
-      border-radius: 12px;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      background: rgba(34, 197, 94, 0.08);
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .plate-text {
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.06em;
-      font-family: ui-monospace, "Consolas", monospace;
+    .seg button svg {
+      flex-shrink: 0;
+      stroke: currentColor;
+    }
+    .seg button[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-lift);
+    }
+    .seg button:hover:not(:disabled) {
       color: var(--text);
     }
-    .plate-conf {
-      font-size: 0.88rem;
+    .seg button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .seg button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .cam-toolbar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cam-toolbar.visible { display: flex; }
+    .btn-ghost {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8125rem;
       font-weight: 600;
-      color: var(--success);
+      cursor: pointer;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--chip-bg);
+    }
+    .btn-ghost:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-ghost--accent {
+      border-color: var(--border);
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .btn-fill {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-fill:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-fill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Result hero — gọn khi có biển */
+    .card.result-hero {
+      padding: 16px 18px;
+    }
+    .result-hero {
+      position: relative;
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+      margin-left: -3px;
+    }
+    .result-hero__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .result-hero__label {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted-label);
+    }
+    .btn-copy {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.06);
+    }
+    .btn-copy:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .plate-stack { display: flex; flex-direction: column; gap: 0; }
+    .plate-block {
+      padding: 6px 0;
+    }
+    .plate-block:first-child { padding-top: 0; }
+    .plate-block + .plate-block {
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+      padding-top: 10px;
+    }
+
+    .plate-num {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+      background: var(--plate-bg);
+      padding: 6px 14px;
+      border-radius: 6px;
+      display: inline-block;
+      letter-spacing: 0.04em;
+    }
+
+    .conf-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .conf-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--plate-bg);
+      overflow: hidden;
+    }
+    .conf-bar__fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .conf-bar__fill.is-high {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+    }
+    .conf-bar__fill.is-mid {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    .conf-bar__fill.is-low {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+    }
+    .conf-bar__fill.is-na {
+      background: #e2e8f0;
+    }
+    .conf-pct {
+      font-size: 0.6875rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .result-empty {
+      padding: 4px 0 2px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-rerun {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-rerun:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-rerun:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-clear-danger {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-clear-danger:hover:not(:disabled) {
+      background: #fee2e2;
     }
     .msg {
-      margin-top: 1rem;
-      font-size: 0.9rem;
+      margin: 0;
+      font-size: 0.875rem;
       color: var(--muted);
     }
-    .msg.err { color: var(--danger); font-weight: 500; }
-    .history-wrap {
-      overflow-x: auto;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.25);
+    .msg.err {
+      color: var(--danger);
+      font-weight: 500;
     }
-    table.history-table {
+
+    /* —— History —— */
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .history-head__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .history-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .history-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px 16px;
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-filters .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .history-filters .field span {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-filters input[type="date"] {
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      min-width: 148px;
+    }
+    .history-filters input[type="date"]:focus {
+      outline: 2px solid rgba(99, 102, 241, 0.35);
+      outline-offset: 1px;
+    }
+    .history-filters__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .history-scroll {
+      overflow-x: auto;
+      margin: 0 -8px;
+      padding: 0 8px;
+    }
+    table.data-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
-      font-size: 0.88rem;
+      min-width: 880px;
+      font-size: 0.8125rem;
     }
-    .history-table th,
-    .history-table td {
-      padding: 0.7rem 0.75rem;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    .data-table th,
+    .data-table td {
+      padding: 12px 10px;
       text-align: left;
-      vertical-align: top;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
     }
-    .history-table th {
-      color: var(--muted);
+    .data-table th {
       font-weight: 600;
-      font-size: 0.78rem;
+      color: var(--muted);
+      font-size: 0.6875rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(15, 23, 42, 0.45);
+      letter-spacing: 0.06em;
+      border-bottom-color: var(--border);
     }
-    .history-table tr:last-child td { border-bottom: none; }
-    .history-status-ok { color: var(--success); font-weight: 600; }
-    .history-status-fail { color: var(--danger); font-weight: 600; }
-    .mono { font-family: ui-monospace, "Consolas", monospace; }
-    .small-muted { color: var(--muted); font-size: 0.82rem; }
+    .data-table tbody tr {
+      transition: background 0.12s;
+    }
+    .data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .thumb {
+      width: 40px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .thumb svg {
+      width: 20px;
+      height: 14px;
+      opacity: 0.5;
+      color: var(--muted);
+    }
+
+    .tag-plate {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--plate-bg);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin: 2px 4px 2px 0;
+    }
+
+    .badge-ok {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .badge-fail {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .data-table tbody tr:hover .row-actions {
+      opacity: 1;
+    }
+    .row-actions button {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--muted);
+    }
+    .row-actions button:hover {
+      background: var(--plate-bg);
+      color: var(--text);
+    }
+    .cell-muted { color: var(--muted); }
+
+    dialog.modal {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 0;
+      box-shadow: 0 16px 48px rgba(15, 23, 42, 0.12);
+      max-width: min(420px, calc(100vw - 32px));
+    }
+    dialog.modal::backdrop {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    .modal__body {
+      padding: 24px;
+    }
+    .modal__body h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+    .modal__row {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .modal__row strong { color: var(--text); }
+    .modal__actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
     canvas#camCanvas { display: none; }
   </style>
 </head>
 <body>
-  <div class="column">
-    <h1>Nhận diện biển số xe</h1>
-
-    <!-- Control -->
-    <section class="panel" aria-labelledby="control-heading">
-      <h2 id="control-heading">Nguồn đầu vào</h2>
-      <div class="control-row">
-        <input type="file" id="imgFile" class="sr-only" accept="image/*" />
-        <label for="imgFile" class="big-btn" id="btnImgLabel">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <circle cx="8.5" cy="10.5" r="1.5" fill="currentColor" stroke="none" />
-            <path d="M21 15l-5-5L5 21" />
-          </svg>
-          <span>Ảnh</span>
-        </label>
-        <button type="button" class="big-btn" id="btnCamMode" aria-pressed="false">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2v11z" />
-            <circle cx="12" cy="13" r="4" />
-          </svg>
-          <span>Camera</span>
-        </button>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__title">Nhận Diện Biển Số Xe</span>
       </div>
-      <div class="cam-extra" id="camExtra" aria-live="polite">
-        <button type="button" class="btn-secondary" id="camStart">Bật camera</button>
-        <button type="button" class="btn-primary" id="camSnap" disabled>Chụp & nhận dạng</button>
-        <button type="button" class="btn-secondary" id="camStop" disabled>Tắt camera</button>
+      <div class="status-pill" id="headerStatus" aria-live="polite">
+        <span class="status-pill__dot" aria-hidden="true"></span>
+        <span id="headerStatusText">Sẵn sàng</span>
       </div>
-    </section>
+    </div>
+  </header>
 
-    <!-- Result -->
-    <section class="panel" aria-labelledby="result-heading">
-      <h2 id="result-heading">Kết quả</h2>
-      <div class="preview-wrap" id="previewStage">
-        <div class="preview-inner" id="previewPlaceholderWrap">
-          <div class="empty-state" id="emptyPreview">
-            <strong>Chưa có preview</strong>
-            Chọn ảnh hoặc bật camera — ảnh có khung biển sẽ hiển thị tại đây.
+  <div class="shell">
+    <div class="main-grid">
+      <!-- LEFT: Preview -->
+      <section class="card preview-card" aria-labelledby="preview-label">
+        <span id="preview-label" class="sr-only">Xem trước ảnh</span>
+        <div
+          class="preview-stage-wrap"
+          id="previewStage"
+          data-mode="image"
+          role="region"
+          aria-label="Vùng kéo thả và xem ảnh"
+        >
+          <div class="preview-drop">
+            <div class="upload-illus" aria-hidden="true">
+              <svg viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 40V12a4 4 0 014-4h14l4-4h18a4 4 0 014 4v32a4 4 0 01-4 4H12a4 4 0 01-4-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M22 26l8 8 14-14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24" cy="18" r="2" fill="currentColor"/>
+              </svg>
+            </div>
+            <p>Kéo thả ảnh vào đây hoặc chọn file</p>
           </div>
-          <div class="skeleton" aria-hidden="true">
+          <div class="skeleton-stack" aria-hidden="true">
             <div class="sk-line"></div>
             <div class="sk-line"></div>
             <div class="sk-line"></div>
+          </div>
+          <div class="preview-loading-bar" aria-hidden="true"></div>
+          <div class="preview-media">
+            <img id="previewImg" alt="Ảnh đã nhận dạng" hidden />
+            <video id="liveVideo" playsinline autoplay muted hidden></video>
           </div>
         </div>
-        <img id="previewImg" alt="Preview kết quả" hidden />
-        <video id="liveVideo" playsinline autoplay muted hidden></video>
-        <div class="loading-bar" aria-hidden="true"></div>
+        <div class="preview-meta">
+          <span id="metaFilename">—</span>
+          <span id="metaResolution">—</span>
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <div class="right-col">
+        <div class="seg" role="tablist" aria-label="Nguồn đầu vào">
+          <button type="button" role="tab" id="tabUpload" aria-selected="true" aria-controls="panelUpload">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true">
+              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+              <path d="M12 11v9M8 15l4 4 4-4"/>
+            </svg>
+            Tải ảnh
+          </button>
+          <button type="button" role="tab" id="tabCamera" aria-selected="false" aria-controls="panelCamera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true">
+              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2v11z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Camera
+          </button>
+        </div>
+
+        <input type="file" id="imgFile" class="sr-only" accept="image/*" />
+
+        <div class="cam-toolbar" id="camToolbar" aria-live="polite">
+          <button type="button" class="btn-ghost" id="camStart">Bật camera</button>
+          <button type="button" class="btn-fill" id="camSnap" disabled>Chụp &amp; nhận dạng</button>
+          <button type="button" class="btn-ghost" id="camStop" disabled>Tắt camera</button>
+        </div>
+
+        <section class="card result-hero" aria-labelledby="resultLabel">
+          <div class="result-hero__head">
+            <p id="resultLabel" class="result-hero__label">Biển số phát hiện</p>
+            <button type="button" class="btn-copy" id="btnCopy" disabled>Sao chép</button>
+          </div>
+          <div id="heroPlates" class="plate-stack"></div>
+          <p id="msg" class="msg" role="status"></p>
+        </section>
+
+        <div class="actions-row">
+          <button type="button" class="btn-rerun" id="btnRerun" disabled>Nhận dạng lại</button>
+          <button type="button" class="btn-clear-danger" id="btnClear">Xóa</button>
+        </div>
       </div>
+    </div>
 
-      <div class="results-head">Biển số phát hiện</div>
-      <div class="badges" id="badges"></div>
-      <p id="msg" class="msg"></p>
-    </section>
-
-    <section class="panel" aria-labelledby="history-heading">
-      <h2 id="history-heading">Lịch sử phát hiện</h2>
-      <div class="history-wrap">
-        <table class="history-table">
+    <!-- History -->
+    <section class="card" style="margin-top: 20px;" aria-labelledby="historyHeading">
+      <div class="history-head">
+        <div class="history-head__left">
+          <h2 id="historyHeading">Lịch sử phát hiện</h2>
+          <span class="count-badge" id="historyCount">0</span>
+        </div>
+      </div>
+      <div class="history-filters" role="search" aria-label="Lọc lịch sử theo ngày">
+        <div class="field">
+          <span>Từ ngày</span>
+          <input type="date" id="histDateFrom" autocomplete="off" />
+        </div>
+        <div class="field">
+          <span>Đến ngày</span>
+          <input type="date" id="histDateTo" autocomplete="off" />
+        </div>
+        <div class="history-filters__actions">
+          <button type="button" class="btn-fill" id="histApplyFilter">Lọc</button>
+          <button type="button" class="btn-ghost" id="histResetFilter">Đặt lại</button>
+        </div>
+      </div>
+      <div class="history-scroll">
+        <table class="data-table">
           <thead>
             <tr>
+              <th style="width:52px"></th>
               <th>Thời gian</th>
               <th>Biển số</th>
               <th>Độ tin cậy</th>
               <th>Nguồn</th>
-              <th>Cách nhận diện</th>
-              <th>Thời gian xử lý</th>
+              <th>Xử lý</th>
               <th>Trạng thái</th>
+              <th style="width:52px;text-align:right"></th>
             </tr>
           </thead>
           <tbody id="historyBody">
-            <tr><td colspan="7" class="small-muted">Đang tải lịch sử...</td></tr>
+            <tr><td colspan="8" class="cell-muted">Đang tải lịch sử…</td></tr>
           </tbody>
         </table>
       </div>
@@ -421,23 +940,62 @@
 
   <canvas id="camCanvas"></canvas>
 
+  <dialog class="modal" id="detailDialog">
+    <div class="modal__body">
+      <h3>Chi tiết phát hiện</h3>
+      <div id="detailContent"></div>
+      <div class="modal__actions">
+        <button type="button" class="btn-ghost" id="detailClose">Đóng</button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const previewStage = document.getElementById("previewStage");
     const previewImg = document.getElementById("previewImg");
     const liveVideo = document.getElementById("liveVideo");
-    const badges = document.getElementById("badges");
-    const msg = document.getElementById("msg");
-    const video = document.getElementById("liveVideo");
+    const video = liveVideo;
     const canvas = document.getElementById("camCanvas");
     const ctx = canvas.getContext("2d");
-    const camExtra = document.getElementById("camExtra");
-    const btnCamMode = document.getElementById("btnCamMode");
-    const btnImgLabel = document.getElementById("btnImgLabel");
     const imgFile = document.getElementById("imgFile");
+    const tabUpload = document.getElementById("tabUpload");
+    const tabCamera = document.getElementById("tabCamera");
+    const camToolbar = document.getElementById("camToolbar");
+    const camStart = document.getElementById("camStart");
+    const camSnap = document.getElementById("camSnap");
+    const camStop = document.getElementById("camStop");
+    const heroPlates = document.getElementById("heroPlates");
+    const msg = document.getElementById("msg");
     const historyBody = document.getElementById("historyBody");
+    const historyCount = document.getElementById("historyCount");
+    const histDateFrom = document.getElementById("histDateFrom");
+    const histDateTo = document.getElementById("histDateTo");
+    const histApplyFilter = document.getElementById("histApplyFilter");
+    const histResetFilter = document.getElementById("histResetFilter");
+    const btnCopy = document.getElementById("btnCopy");
+    const btnRerun = document.getElementById("btnRerun");
+    const btnClear = document.getElementById("btnClear");
+    const metaFilename = document.getElementById("metaFilename");
+    const metaResolution = document.getElementById("metaResolution");
+    const headerStatus = document.getElementById("headerStatus");
+    const headerStatusText = document.getElementById("headerStatusText");
+    const detailDialog = document.getElementById("detailDialog");
+    const detailContent = document.getElementById("detailContent");
+    const detailClose = document.getElementById("detailClose");
 
     let stream = null;
-    let activeMode = "none";
+    let activeMode = "image";
+    let lastFile = null;
+    let lastFilename = "";
+    let lastPlates = [];
+    let lastProcessingMs = null;
+    let lastResultAt = null;
+    let lastSourceKey = "image_upload";
+
+    function setHeaderBusy(on) {
+      headerStatus.classList.toggle("is-busy", !!on);
+      headerStatusText.textContent = on ? "Đang xử lý…" : "Sẵn sàng";
+    }
 
     function apiError(j, r) {
       const d = j.detail;
@@ -464,11 +1022,24 @@
       return (Number(v) * 100).toFixed(1) + "%";
     }
 
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    /** dd-MM-yyyy HH:mm */
     function fmtDate(v) {
       if (!v) return "—";
       const d = new Date(v);
       if (Number.isNaN(d.getTime())) return String(v);
-      return d.toLocaleString("vi-VN");
+      return pad2(d.getDate()) + "-" + pad2(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+
+    /** dd-MM-yyyy HH:mm (cột bảng) */
+    function fmtDateShort(v) {
+      if (!v) return "—";
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return String(v);
+      return pad2(d.getDate()) + "-" + pad2(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     }
 
     function fmtMode(v) {
@@ -476,49 +1047,66 @@
         image_upload: "Tải ảnh",
         camera_capture: "Camera",
         video_frame: "Video",
-        manual_upload: "Thủ công (ảnh)",
-        manual_capture: "Thủ công (chụp)",
+        manual_upload: "Tải ảnh",
+        manual_capture: "Camera",
         auto_stream: "Tự động",
         batch_process: "Hàng loạt",
-        unknown: "Không rõ",
+        unknown: "—",
       };
       return m[v] || v || "—";
     }
 
-    function fmtDetailTitle(p) {
-      const a = [];
-      if (p.confidence_lp != null && fmtConf(p.confidence_lp)) a.push("Phát hiện biển: " + fmtConf(p.confidence_lp));
-      if (p.confidence_ocr != null && fmtConf(p.confidence_ocr)) a.push("OCR TB: " + fmtConf(p.confidence_ocr));
-      return a.length ? a.join(" · ") : "";
+    function confClass(pct) {
+      if (pct >= 80) return "is-high";
+      if (pct >= 50) return "is-mid";
+      return "is-low";
     }
 
-    function setMode(mode) {
-      if (mode !== "camera" && stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        stream = null;
-        video.srcObject = null;
-        liveVideo.hidden = true;
-        document.getElementById("camSnap").disabled = true;
-        document.getElementById("camStop").disabled = true;
-        updatePreviewMediaState();
-      }
-      activeMode = mode;
-      btnImgLabel.classList.toggle("active", mode === "image");
-      btnCamMode.classList.toggle("active", mode === "camera");
-      btnCamMode.setAttribute("aria-pressed", mode === "camera" ? "true" : "false");
-      camExtra.classList.toggle("visible", mode === "camera");
+    function updatePreviewMediaState() {
+      const has = !previewImg.hidden || (!liveVideo.hidden && stream);
+      previewStage.classList.toggle("has-media", !!has);
     }
 
     function setLoading(on) {
-      previewStage.classList.toggle("loading", !!on);
+      previewStage.classList.toggle("is-loading", !!on);
+      setHeaderBusy(!!on);
+      tabUpload.disabled = on;
+      tabCamera.disabled = on;
+      camStart.disabled = on;
+      camSnap.disabled = on || !stream;
+      camStop.disabled = on || !stream;
       imgFile.disabled = on;
-      btnCamMode.disabled = on;
-      document.getElementById("camStart").disabled = on;
-      document.getElementById("camSnap").disabled = on || !stream;
-      document.getElementById("camStop").disabled = on || !stream;
     }
 
-    /** Camera với FPS thấp (15–24 khung/giây khi driver cho phép) — nhẹ CPU, ít nóng máy. */
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+        video.srcObject = null;
+      }
+      liveVideo.hidden = true;
+      camSnap.disabled = true;
+      camStop.disabled = true;
+      updatePreviewMediaState();
+    }
+
+    function setMode(mode) {
+      if (mode === "image") {
+        stopCamera();
+        activeMode = "image";
+        previewStage.setAttribute("data-mode", "image");
+        tabUpload.setAttribute("aria-selected", "true");
+        tabCamera.setAttribute("aria-selected", "false");
+        camToolbar.classList.remove("visible");
+      } else {
+        activeMode = "camera";
+        previewStage.setAttribute("data-mode", "camera");
+        tabUpload.setAttribute("aria-selected", "false");
+        tabCamera.setAttribute("aria-selected", "true");
+        camToolbar.classList.add("visible");
+      }
+    }
+
     async function requestCameraStream() {
       const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
       const cap24 = { ideal: 15, max: 24 };
@@ -555,7 +1143,7 @@
         const t = setTimeout(() => {
           v.removeEventListener("loadeddata", onData);
           v.removeEventListener("loadedmetadata", onMeta);
-          reject(new Error("Camera chưa gửi được khung hình. Thử tắt rồi bật lại."));
+          reject(new Error("Camera chưa gửi được khung hình."));
         }, ms);
         function tryOk() {
           if (ok()) {
@@ -565,12 +1153,8 @@
             resolve();
           }
         }
-        function onData() {
-          tryOk();
-        }
-        function onMeta() {
-          tryOk();
-        }
+        function onData() { tryOk(); }
+        function onMeta() { tryOk(); }
         v.addEventListener("loadeddata", onData);
         v.addEventListener("loadedmetadata", onMeta);
         requestAnimationFrame(tryOk);
@@ -579,14 +1163,13 @@
 
     async function predictCamFrame(options = {}) {
       const { skipWait = false } = options;
-      const v = video;
-      if (!skipWait) await waitVideoReady(v);
-      else if (!(v.videoWidth > 0 && v.videoHeight > 0)) await waitVideoReady(v);
-      const w = v.videoWidth,
-        h = v.videoHeight;
+      if (!skipWait) await waitVideoReady(video);
+      else if (!(video.videoWidth > 0 && video.videoHeight > 0)) await waitVideoReady(video);
+      const w = video.videoWidth;
+      const h = video.videoHeight;
       canvas.width = w;
       canvas.height = h;
-      ctx.drawImage(v, 0, 0);
+      ctx.drawImage(video, 0, 0);
       const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.92));
       if (!blob) throw new Error("Không tạo được ảnh từ camera.");
       const fd = new FormData();
@@ -594,15 +1177,6 @@
       fd.append("source_mode", "camera_capture");
       fd.append("detection_mode", "manual_capture");
       return api("/api/predict/image", fd);
-    }
-
-    function updatePreviewMediaState() {
-      const has = !previewImg.hidden || (!liveVideo.hidden && stream);
-      previewStage.classList.toggle("has-media", !!has);
-    }
-
-    function showEmptyBadges() {
-      badges.innerHTML = '<div class="empty-badges" id="emptyBadges">Chưa có biển nào. Kết quả sẽ liệt kê ở đây sau khi nhận dạng.</div>';
     }
 
     function showAnnotatedImage(b64) {
@@ -618,28 +1192,304 @@
       updatePreviewMediaState();
     }
 
-    function renderBadges(plates) {
-      badges.innerHTML = "";
+    function renderHero(plates, meta) {
+      heroPlates.innerHTML = "";
+      const ms = meta.processingMs;
+      const at = meta.at;
+      const srcLabel = meta.sourceLabel;
+
       if (!plates || !plates.length) {
-        showEmptyBadges();
+        heroPlates.innerHTML = '<div class="result-empty">Chưa có kết quả. Tải ảnh hoặc chụp từ camera để bắt đầu.</div>';
+        btnCopy.disabled = true;
+        btnRerun.disabled = !lastFile && !stream;
         return;
       }
+
+      btnCopy.disabled = false;
+      btnRerun.disabled = !lastFile && !stream;
+
       plates.forEach((p) => {
+        const block = document.createElement("div");
+        block.className = "plate-block";
         const c = fmtConf(p.confidence);
-        const row = document.createElement("div");
-        row.className = "plate-badge";
-        const title = fmtDetailTitle(p);
-        row.innerHTML =
-          '<span class="plate-text">' + escapeHtml(p.text) + "</span>" +
-          '<span class="plate-conf">Độ tin cậy: ' + escapeHtml(c != null ? c : "—") + "</span>";
-        if (title) row.title = title;
-        badges.appendChild(row);
+        const pct = p.confidence != null ? Math.round(Number(p.confidence) * 1000) / 10 : 0;
+        const barClass =
+          p.confidence == null || Number.isNaN(Number(p.confidence))
+            ? "is-na"
+            : confClass(Number(p.confidence) * 100);
+        const confRow =
+          '<div class="conf-row">' +
+          '<div class="conf-bar"><div class="conf-bar__fill ' + barClass + '" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>' +
+          '<span class="conf-pct">' + escapeHtml(c != null ? c : "—") + "</span>" +
+          "</div>";
+        block.innerHTML =
+          '<div class="plate-num">' + escapeHtml(p.text || "—") + "</div>" +
+          confRow;
+        heroPlates.appendChild(block);
       });
+      const chipsEl = document.createElement("div");
+      chipsEl.className = "stat-chips";
+      chipsEl.innerHTML =
+        '<span class="stat-chip"><span aria-hidden="true">⚡</span> ' + escapeHtml(ms != null ? ms + "ms" : "—") + "</span>" +
+        '<span class="stat-chip"><span aria-hidden="true">🕐</span> ' + escapeHtml(at || "—") + "</span>" +
+        '<span class="stat-chip"><span aria-hidden="true">📷</span> ' + escapeHtml(srcLabel) + "</span>";
+      heroPlates.appendChild(chipsEl);
     }
 
+    function updateMetaFromImage() {
+      if (!previewImg.hidden && previewImg.naturalWidth) {
+        metaResolution.textContent = previewImg.naturalWidth + " × " + previewImg.naturalHeight;
+      }
+    }
+
+    function updateMetaFromVideo() {
+      if (!liveVideo.hidden && video.videoWidth) {
+        metaResolution.textContent = video.videoWidth + " × " + video.videoHeight;
+      }
+    }
+
+    previewImg.addEventListener("load", () => {
+      updateMetaFromImage();
+    });
+
+    function applyResult({ plates, imageBase64, processingMs, sourceKey }) {
+      msg.className = "msg";
+      msg.textContent = "";
+      lastPlates = plates && plates.length ? plates : [];
+      lastProcessingMs = processingMs != null ? processingMs : null;
+      lastResultAt = new Date();
+      if (sourceKey) lastSourceKey = sourceKey;
+
+      const atStr = fmtDateShort(lastResultAt);
+      const srcLabel = fmtMode(sourceKey === "camera_capture" ? "camera_capture" : "image_upload");
+
+      if (imageBase64) {
+        showAnnotatedImage(imageBase64);
+      } else if (activeMode !== "camera" || !stream) {
+        clearAnnotatedPreview();
+      }
+
+      if (plates && plates.length) {
+        renderHero(plates, { processingMs: lastProcessingMs, at: atStr, sourceLabel: srcLabel });
+        msg.textContent = "Đã xử lý — tìm thấy " + plates.length + " biển.";
+      } else {
+        renderHero([], { processingMs: lastProcessingMs, at: atStr, sourceLabel: srcLabel });
+        msg.textContent = "Không phát hiện hoặc không đọc được biển số.";
+      }
+      loadHistory();
+    }
+
+    async function runUploadPredict(file) {
+      setLoading(true);
+      msg.className = "msg";
+      msg.textContent = "";
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("source_mode", "image_upload");
+        fd.append("detection_mode", "manual_upload");
+        const j = await api("/api/predict/image", fd);
+        applyResult({
+          plates: j.plates,
+          imageBase64: j.image_base64,
+          processingMs: j.processing_ms,
+          sourceKey: "image_upload",
+        });
+      } catch (e) {
+        clearAnnotatedPreview();
+        lastPlates = [];
+        renderHero([], { processingMs: null, at: null, sourceLabel: fmtMode("image_upload") });
+        msg.className = "msg err";
+        msg.textContent = e.message;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    tabUpload.addEventListener("click", () => {
+      const wasCamera = activeMode === "camera";
+      setMode("image");
+      if (wasCamera) {
+        clearAnnotatedPreview();
+        metaFilename.textContent = "—";
+        metaResolution.textContent = "—";
+        msg.className = "msg";
+        msg.textContent = "Chọn ảnh hoặc kéo thả vào khung bên trái.";
+      }
+    });
+
+    tabCamera.addEventListener("click", () => {
+      if (activeMode === "camera") return;
+      setMode("camera");
+      msg.className = "msg";
+      msg.textContent = "Bật camera, sau đó chụp để nhận dạng.";
+      clearAnnotatedPreview();
+      metaFilename.textContent = "Camera";
+      metaResolution.textContent = "—";
+    });
+
+    imgFile.addEventListener("change", async () => {
+      const f = imgFile.files && imgFile.files[0];
+      if (!f) return;
+      setMode("image");
+      lastFile = f;
+      lastFilename = f.name || "ảnh";
+      metaFilename.textContent = lastFilename;
+      metaResolution.textContent = "—";
+      await runUploadPredict(f);
+      imgFile.value = "";
+    });
+
+    previewStage.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      previewStage.classList.add("is-dragover");
+    });
+    previewStage.addEventListener("dragleave", () => {
+      previewStage.classList.remove("is-dragover");
+    });
+    previewStage.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      previewStage.classList.remove("is-dragover");
+      if (activeMode !== "image") {
+        setMode("image");
+      }
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f || !f.type.startsWith("image/")) {
+        msg.className = "msg err";
+        msg.textContent = "Vui lòng thả file ảnh (image/*).";
+        return;
+      }
+      lastFile = f;
+      lastFilename = f.name || "ảnh";
+      metaFilename.textContent = lastFilename;
+      await runUploadPredict(f);
+    });
+    previewStage.addEventListener("click", () => {
+      if (activeMode === "image" && !previewStage.classList.contains("has-media")) {
+        imgFile.click();
+      }
+    });
+
+    camStart.onclick = async () => {
+      msg.className = "msg";
+      try {
+        stream = await requestCameraStream();
+        video.srcObject = stream;
+        liveVideo.hidden = false;
+        previewImg.hidden = true;
+        camSnap.disabled = false;
+        camStop.disabled = false;
+        updatePreviewMediaState();
+        metaFilename.textContent = "Camera trực tiếp";
+        await waitVideoReady(video);
+        updateMetaFromVideo();
+        msg.textContent = "Camera đã bật. Nhấn «Chụp & nhận dạng».";
+      } catch (e) {
+        msg.className = "msg err";
+        msg.textContent = e.message || "Không mở được camera.";
+      }
+    };
+
+    camStop.onclick = () => {
+      stopCamera();
+      clearAnnotatedPreview();
+      metaFilename.textContent = "—";
+      metaResolution.textContent = "—";
+      msg.textContent = "Đã tắt camera.";
+    };
+
+    camSnap.onclick = async () => {
+      if (!stream) {
+        msg.className = "msg err";
+        msg.textContent = "Hãy bật camera trước.";
+        return;
+      }
+      setLoading(true);
+      try {
+        const j = await predictCamFrame({ skipWait: true });
+        lastFile = null;
+        lastFilename = "frame.jpg";
+        metaFilename.textContent = "Ảnh chụp từ camera";
+        applyResult({
+          plates: j.plates,
+          imageBase64: j.image_base64,
+          processingMs: j.processing_ms,
+          sourceKey: "camera_capture",
+        });
+        updateMetaFromImage();
+      } catch (e) {
+        msg.className = "msg err";
+        msg.textContent = e.message || String(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    btnCopy.onclick = async () => {
+      const text = lastPlates.map((p) => p.text).filter(Boolean).join("\n");
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = btnCopy.textContent;
+        btnCopy.textContent = "Đã chép";
+        setTimeout(() => { btnCopy.textContent = prev; }, 1600);
+      } catch (_) {
+        msg.className = "msg err";
+        msg.textContent = "Không sao chép được (quyền trình duyệt).";
+      }
+    };
+
+    btnRerun.onclick = async () => {
+      if (lastFile) {
+        setMode("image");
+        await runUploadPredict(lastFile);
+        return;
+      }
+      if (stream) {
+        setLoading(true);
+        try {
+          const j = await predictCamFrame({ skipWait: true });
+          applyResult({
+            plates: j.plates,
+            imageBase64: j.image_base64,
+            processingMs: j.processing_ms,
+            sourceKey: "camera_capture",
+          });
+          updateMetaFromImage();
+        } catch (e) {
+          msg.className = "msg err";
+          msg.textContent = e.message || String(e);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    btnClear.onclick = () => {
+      msg.className = "msg";
+      msg.textContent = "";
+      lastPlates = [];
+      lastProcessingMs = null;
+      lastResultAt = null;
+      if (activeMode === "image") {
+        lastFile = null;
+        lastFilename = "";
+        clearAnnotatedPreview();
+        metaFilename.textContent = "—";
+        metaResolution.textContent = "—";
+      } else {
+        clearAnnotatedPreview();
+        metaFilename.textContent = stream ? "Camera trực tiếp" : "—";
+        metaResolution.textContent = stream ? metaResolution.textContent : "—";
+        if (stream) updateMetaFromVideo();
+      }
+      renderHero([], { processingMs: null, at: null, sourceLabel: "—" });
+    };
+
     function renderHistory(items) {
+      historyCount.textContent = String(Array.isArray(items) ? items.length : 0);
       if (!Array.isArray(items) || !items.length) {
-        historyBody.innerHTML = '<tr><td colspan="7" class="small-muted">Chưa có dữ liệu lịch sử.</td></tr>';
+        historyBody.innerHTML = '<tr><td colspan="8" class="cell-muted">Chưa có dữ liệu lịch sử.</td></tr>';
         return;
       }
       historyBody.innerHTML = "";
@@ -649,24 +1499,61 @@
           .map((p) => Number(p.confidence))
           .filter((x) => Number.isFinite(x))
           .sort((a, b) => b - a)[0];
-        const plateText = plates.length ? plates.map((p) => escapeHtml(p.text || "—")).join(", ") : "—";
+        const plateTags = plates.length
+          ? plates.map((p) => '<span class="tag-plate">' + escapeHtml(p.text || "—") + "</span>").join("")
+          : '<span class="cell-muted">—</span>';
         const tr = document.createElement("tr");
+        tr.dataset.eventId = String(it.event_id);
+        const ok = it.status === "success";
         tr.innerHTML =
-          '<td>' + escapeHtml(fmtDate(it.detected_at)) + "</td>" +
-          '<td class="mono">' + plateText + "</td>" +
-          '<td>' + escapeHtml(topConf == null ? "—" : fmtConf(topConf)) + "</td>" +
-          '<td>' + escapeHtml(fmtMode(it.source_mode)) + "</td>" +
-          '<td>' + escapeHtml(fmtMode(it.detection_mode)) + "</td>" +
-          '<td>' + escapeHtml(it.processing_ms == null ? "—" : String(it.processing_ms) + " ms") + "</td>" +
-          '<td class="' + (it.status === "success" ? "history-status-ok" : "history-status-fail") + '">' +
-          escapeHtml(it.status === "success" ? "Thành công" : "Lỗi") + "</td>";
+          '<td><div class="thumb" aria-hidden="true"><svg viewBox="0 0 24 16" fill="none"><rect x="1" y="3" width="22" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 7h10M4 10h6" stroke="currentColor" stroke-width="1"/></svg></div></td>' +
+          "<td>" + escapeHtml(fmtDateShort(it.detected_at)) + "</td>" +
+          "<td>" + plateTags + "</td>" +
+          "<td>" + escapeHtml(topConf == null ? "—" : fmtConf(topConf)) + "</td>" +
+          "<td>" + escapeHtml(fmtMode(it.source_mode)) + "</td>" +
+          "<td>" +
+          escapeHtml(fmtMode(it.detection_mode)) +
+          (it.processing_ms != null ? " · " + String(it.processing_ms) + " ms" : "") +
+          "</td>" +
+          '<td><span class="' + (ok ? "badge-ok" : "badge-fail") + '">' +
+          escapeHtml(ok ? "Thành công" : "Lỗi") + "</span></td>" +
+          '<td><div class="row-actions">' +
+          '<button type="button" class="btn-view" title="Xem" aria-label="Xem chi tiết">👁️</button>' +
+          "</div></td>";
+
+        tr.querySelector(".btn-view").onclick = () => {
+          detailContent.innerHTML =
+            '<div class="modal__row"><strong>Thời gian:</strong> ' + escapeHtml(fmtDate(it.detected_at)) + "</div>" +
+            '<div class="modal__row"><strong>Biển số:</strong> ' +
+            (plates.length ? plates.map((p) => escapeHtml(p.text)).join(", ") : "—") + "</div>" +
+            '<div class="modal__row"><strong>Độ tin cậy (cao nhất):</strong> ' +
+            escapeHtml(topConf == null ? "—" : fmtConf(topConf)) + "</div>" +
+            '<div class="modal__row"><strong>Nguồn:</strong> ' + escapeHtml(fmtMode(it.source_mode)) + "</div>" +
+            '<div class="modal__row"><strong>Xử lý:</strong> ' +
+            escapeHtml(fmtMode(it.detection_mode)) +
+            (it.processing_ms != null ? " · " + String(it.processing_ms) + " ms" : "") +
+            "</div>" +
+            '<div class="modal__row"><strong>Trạng thái:</strong> ' + escapeHtml(ok ? "Thành công" : "Lỗi") + "</div>";
+          detailDialog.showModal();
+        };
         historyBody.appendChild(tr);
       });
     }
 
+    function historyQueryString() {
+      const params = new URLSearchParams();
+      const df = histDateFrom.value.trim();
+      const dt = histDateTo.value.trim();
+      const hasRange = !!(df || dt);
+      params.set("limit", hasRange ? "300" : "30");
+      if (df) params.set("date_from", df);
+      if (dt) params.set("date_to", dt);
+      return params.toString();
+    }
+
     async function loadHistory() {
       try {
-        const r = await fetch("/api/history?limit=30");
+        const r = await fetch("/api/history?" + historyQueryString());
         const raw = await r.text();
         let j = {};
         try {
@@ -676,130 +1563,51 @@
         }
         if (!r.ok || !j.ok) {
           const detail = j && j.error ? String(j.error) : (raw ? String(raw).slice(0, 240) : "");
-          const suffix = detail ? " (" + detail + ")" : "";
-          throw new Error("HTTP " + r.status + ": Không tải được lịch sử" + suffix);
+          throw new Error("Không tải được lịch sử" + (detail ? " (" + detail + ")" : ""));
         }
         renderHistory(j.items || []);
       } catch (e) {
         historyBody.innerHTML =
-          '<tr><td colspan="7" class="small-muted">Không tải được lịch sử: ' +
+          '<tr><td colspan="8" class="cell-muted">' +
           escapeHtml(e && e.message ? e.message : String(e)) +
           "</td></tr>";
+        historyCount.textContent = "0";
       }
     }
 
-    function applyResult({ plates, imageBase64 }) {
-      msg.className = "msg";
-      msg.textContent = "";
-      if (imageBase64) {
-        showAnnotatedImage(imageBase64);
-      } else if (activeMode !== "camera" || !stream) {
-        clearAnnotatedPreview();
-      }
-      if (plates && plates.length) {
-        renderBadges(plates);
-        msg.textContent = "Đã xử lý — tìm thấy " + plates.length + " biển.";
-      } else {
-        renderBadges([]);
-        msg.textContent = "Không phát hiện hoặc không đọc được biển số.";
-      }
+    function scheduleHistoryReload() {
+      clearTimeout(scheduleHistoryReload._t);
+      scheduleHistoryReload._t = setTimeout(() => {
+        loadHistory();
+      }, 150);
+    }
+
+    histApplyFilter.onclick = () => {
       loadHistory();
-    }
+    };
+    histResetFilter.onclick = () => {
+      histDateFrom.value = "";
+      histDateTo.value = "";
+      loadHistory();
+    };
+    histDateFrom.addEventListener("change", scheduleHistoryReload);
+    histDateTo.addEventListener("change", scheduleHistoryReload);
 
-    btnImgLabel.addEventListener("click", () => setMode("image"));
+    detailClose.onclick = () => detailDialog.close();
 
-    imgFile.addEventListener("change", async () => {
-      const f = imgFile.files && imgFile.files[0];
-      if (!f) return;
-      setMode("image");
-      setLoading(true);
-      msg.className = "msg";
-      msg.textContent = "";
-      try {
-        const fd = new FormData();
-        fd.append("file", f);
-        fd.append("source_mode", "image_upload");
-        fd.append("detection_mode", "manual_upload");
-        const j = await api("/api/predict/image", fd);
-        applyResult({ plates: j.plates, imageBase64: j.image_base64 });
-      } catch (e) {
-        clearAnnotatedPreview();
-        showEmptyBadges();
-        msg.className = "msg err";
-        msg.textContent = e.message;
-      } finally {
-        setLoading(false);
-        imgFile.value = "";
-      }
+    setMode("image");
+    renderHero([], { processingMs: null, at: null, sourceLabel: "—" });
+    metaFilename.textContent = "—";
+    metaResolution.textContent = "—";
+
+    requestAnimationFrame(() => {
+      if (stream) updateMetaFromVideo();
     });
 
-    btnCamMode.addEventListener("click", () => {
-      if (activeMode === "camera") {
-        setMode("none");
-        return;
-      }
-      setMode("camera");
-      msg.className = "msg";
-      msg.textContent = "Bấm «Bật camera», sau đó nhấn «Chụp & nhận dạng» để quét khung hiện tại.";
+    video.addEventListener("loadeddata", () => {
+      if (!liveVideo.hidden) updateMetaFromVideo();
     });
 
-    document.getElementById("camStart").onclick = async () => {
-      msg.className = "msg";
-      try {
-        stream = await requestCameraStream();
-        video.srcObject = stream;
-        liveVideo.hidden = false;
-        previewImg.hidden = true;
-        setMode("camera");
-        document.getElementById("camSnap").disabled = false;
-        document.getElementById("camStop").disabled = false;
-        msg.textContent = "Đang mở camera…";
-        updatePreviewMediaState();
-
-        await waitVideoReady(video);
-        msg.textContent = "Camera đã bật. Nhấn «Chụp & nhận dạng» để bắt đầu quét.";
-      } catch (e) {
-        msg.className = "msg err";
-        msg.textContent =
-          e.message ||
-          "Không mở được camera (kiểm tra quyền trình duyệt / không có webcam).";
-      }
-    };
-
-    document.getElementById("camStop").onclick = () => {
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        stream = null;
-        video.srcObject = null;
-      }
-      liveVideo.hidden = true;
-      document.getElementById("camSnap").disabled = true;
-      document.getElementById("camStop").disabled = true;
-      updatePreviewMediaState();
-      showEmptyBadges();
-      msg.textContent = "Đã tắt camera.";
-    };
-
-    document.getElementById("camSnap").onclick = async () => {
-      if (!stream) {
-        msg.className = "msg err";
-        msg.textContent = "Hãy bật camera trước.";
-        return;
-      }
-      setLoading(true);
-      try {
-        const j = await predictCamFrame({ skipWait: true });
-        applyResult({ plates: j.plates, imageBase64: j.image_base64 });
-      } catch (e) {
-        msg.className = "msg err";
-        msg.textContent = e.message || String(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    showEmptyBadges();
-    setMode("none");
     loadHistory();
   </script>
 </body>

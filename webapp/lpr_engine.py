@@ -131,7 +131,8 @@ def recognize_bgr(img: np.ndarray) -> tuple[list[dict], np.ndarray]:
             w, h = x2 - x1, y2 - y1
             crop = img[y1 : y1 + h, x1 : x1 + w]
             lp_conf = _lp_box_confidence(list(plate))
-            cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 0, 225), 2)
+            # #22c55e (RGB) → BGR for OpenCV
+            cv2.rectangle(annotated, (x1, y1), (x2, y2), (94, 197, 34), 2)
             lp = ""
             found = False
             for cc in range(0, 2):

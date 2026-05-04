@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import mysql.connector
@@ -247,14 +247,54 @@ def save_detection_event(
         return int(event_id)
 
 
-def get_recent_history(limit: int = 50) -> list[dict[str, Any]]:
+def _normalize_history_date(v: str | None) -> str | None:
+    """Chuẩn hóa về YYYY-MM-DD cho SQL. Chấp nhận dd-MM-yyyy, dd/MM/yyyy hoặc yyyy-MM-dd; None nếu rỗng."""
+    if v is None:
+        return None
+    raw = str(v).strip()
+    if not raw:
+        return None
+    s = raw[:10].replace("/", "-")
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y"):
+        try:
+            dt = datetime.strptime(s, fmt)
+            return dt.strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    raise ValueError("Định dạng ngày không hợp lệ (dùng dd-MM-yyyy hoặc yyyy-MM-dd).")
+
+
+def get_recent_history(
+    limit: int = 50,
+    *,
+    date_from: str | None = None,
+    date_to: str | None = None,
+) -> list[dict[str, Any]]:
     if not is_enabled():
         return []
+    df = _normalize_history_date(date_from)
+    dt = _normalize_history_date(date_to)
+    if df and dt and df > dt:
+        df, dt = dt, df
     init_pool()
-    lim = max(1, min(int(limit), 200))
-    with _conn_cursor() as (_conn, cur):
-        cur.execute(
-            """
+    lim = max(1, min(int(limit), 500))
+
+    # Chọn đúng `lim` sự kiện (theo bộ lọc), rồi mới JOIN biển — tránh LIMIT trên JOIN
+    # làm mất bản ghi / cắt giữa nhiều biển trên cùng một event.
+    sub_parts: list[str] = ["1=1"]
+    sub_params: list[Any] = []
+    if df:
+        sub_parts.append("e2.detected_at >= %s")
+        sub_params.append(f"{df} 00:00:00")
+    if dt:
+        end_exc = datetime.strptime(dt, "%Y-%m-%d") + timedelta(days=1)
+        sub_parts.append("e2.detected_at < %s")
+        sub_params.append(end_exc.strftime("%Y-%m-%d %H:%M:%S"))
+    sub_where = " AND ".join(sub_parts)
+    sub_params.append(lim)
+
+    sql = (
+        """
             SELECT
               e.id,
               e.detected_at,
@@ -266,12 +306,22 @@ def get_recent_history(limit: int = 50) -> list[dict[str, Any]]:
               p.plate_text,
               p.confidence_combined
             FROM detection_events e
+            INNER JOIN (
+              SELECT e2.id
+              FROM detection_events e2
+              WHERE """
+        + sub_where
+        + """
+              ORDER BY e2.id DESC
+              LIMIT %s
+            ) ev ON e.id = ev.id
             LEFT JOIN detected_plates p ON p.event_id = e.id
             ORDER BY e.id DESC, p.id ASC
-            LIMIT %s
-            """,
-            (lim * 4,),
-        )
+        """
+    )
+
+    with _conn_cursor() as (_conn, cur):
+        cur.execute(sql, tuple(sub_params))
         rows = cur.fetchall()
 
     events: dict[int, dict[str, Any]] = {}
